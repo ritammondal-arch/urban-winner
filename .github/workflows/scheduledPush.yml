@@ -1,0 +1,31 @@
+name: Scheduled Push
+
+on:
+  schedule:
+    # 5:00 AM and 5:00 PM UTC (translates to 10:00 PM and 10:00 AM PDT)
+    - cron: '0 5,17 * * *'
+  workflow_dispatch: # Allows running the workflow manually for testing
+
+jobs:
+  auto-push:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # Required to push commits back to the repo
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      # Add any custom setup/script steps here if needed
+
+      - name: Commit and Push Changes
+        run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          # Only commit and push if there are changes
+          if ! git diff --cached --quiet; then
+            git commit -m "Auto-commit: Scheduled updates at $(date)"
+            git push
+          else
+            echo "No changes to commit"
+          fi
